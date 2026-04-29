@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WSDL — Web Service Description Language
+  ========================================
+  This is the "contract" of a SOAP service. It describes:
+    1. Types    — the data structures used in messages
+    2. Messages — the input/output envelopes for each operation
+    3. PortType — the abstract list of operations (like an interface)
+    4. Binding  — how those operations map onto the SOAP protocol
+    5. Service  — the concrete URL where the service lives
+
+  Clients (like zeep) download this file first to know what operations
+  exist and how to call them — similar to an OpenAPI spec in REST.
+-->
+<wsdl:definitions
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="stock.market"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    targetNamespace="stock.market"
+    name="StockService">
+
+  <!-- ── 1. TYPES ─────────────────────────────────────────────────────── -->
+  <wsdl:types>
+    <xsd:schema targetNamespace="stock.market" elementFormDefault="qualified">
+
+      <!-- Reusable complex type for a single stock -->
+      <xsd:complexType name="StockInfo">
+        <xsd:sequence>
+          <xsd:element name="symbol" type="xsd:string"/>
+          <xsd:element name="name"   type="xsd:string"/>
+          <xsd:element name="price"  type="xsd:float"/>
+          <xsd:element name="volume" type="xsd:int"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- get_stock_price -->
+      <xsd:element name="get_stock_price_request">
+        <xsd:complexType>
+          <xsd:sequence><xsd:element name="symbol" type="xsd:string"/></xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="get_stock_price_response">
+        <xsd:complexType>
+          <xsd:sequence><xsd:element name="price" type="xsd:float"/></xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- get_stock_info -->
+      <xsd:element name="get_stock_info_request">
+        <xsd:complexType>
+          <xsd:sequence><xsd:element name="symbol" type="xsd:string"/></xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="get_stock_info_response">
+        <xsd:complexType>
+          <xsd:sequence><xsd:element name="stock" type="tns:StockInfo"/></xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- list_stocks -->
+      <xsd:element name="list_stocks_request">
+        <xsd:complexType/>
+      </xsd:element>
+      <xsd:element name="list_stocks_response">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="stocks" type="tns:StockInfo" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+    </xsd:schema>
+  </wsdl:types>
+
+  <!-- ── 2. MESSAGES ──────────────────────────────────────────────────── -->
+  <wsdl:message name="get_stock_price_input">
+    <wsdl:part name="parameters" element="tns:get_stock_price_request"/>
+  </wsdl:message>
+  <wsdl:message name="get_stock_price_output">
+    <wsdl:part name="parameters" element="tns:get_stock_price_response"/>
+  </wsdl:message>
+
+  <wsdl:message name="get_stock_info_input">
+    <wsdl:part name="parameters" element="tns:get_stock_info_request"/>
+  </wsdl:message>
+  <wsdl:message name="get_stock_info_output">
+    <wsdl:part name="parameters" element="tns:get_stock_info_response"/>
+  </wsdl:message>
+
+  <wsdl:message name="list_stocks_input">
+    <wsdl:part name="parameters" element="tns:list_stocks_request"/>
+  </wsdl:message>
+  <wsdl:message name="list_stocks_output">
+    <wsdl:part name="parameters" element="tns:list_stocks_response"/>
+  </wsdl:message>
+
+  <!-- ── 3. PORT TYPE (abstract interface) ────────────────────────────── -->
+  <wsdl:portType name="StockServicePortType">
+    <wsdl:operation name="get_stock_price">
+      <wsdl:input  message="tns:get_stock_price_input"/>
+      <wsdl:output message="tns:get_stock_price_output"/>
+    </wsdl:operation>
+    <wsdl:operation name="get_stock_info">
+      <wsdl:input  message="tns:get_stock_info_input"/>
+      <wsdl:output message="tns:get_stock_info_output"/>
+    </wsdl:operation>
+    <wsdl:operation name="list_stocks">
+      <wsdl:input  message="tns:list_stocks_input"/>
+      <wsdl:output message="tns:list_stocks_output"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <!-- ── 4. BINDING (how port type maps to SOAP) ──────────────────────── -->
+  <wsdl:binding name="StockServiceBinding" type="tns:StockServicePortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+
+    <wsdl:operation name="get_stock_price">
+      <soap:operation soapAction="get_stock_price"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="get_stock_info">
+      <soap:operation soapAction="get_stock_info"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="list_stocks">
+      <soap:operation soapAction="list_stocks"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <!-- ── 5. SERVICE (concrete endpoint URL) ───────────────────────────── -->
+  <wsdl:service name="StockService">
+    <wsdl:port name="StockServicePort" binding="tns:StockServiceBinding">
+      <soap:address location="http://localhost:8000/stock"/>
+    </wsdl:port>
+  </wsdl:service>
+
+</wsdl:definitions>
